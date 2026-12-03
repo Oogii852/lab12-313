@@ -49,3 +49,31 @@ stateDiagram-v2
 
 `refill(n)` [n ≤ 0] нь аль ч төлөвт өөрчлөлтгүй, `false` буцаана (хүснэгтийн 14-р мөр).
 
+## Хэсэг B: Шилжилтийн 100% хамралт
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| 0a | [*] | new GumballMachine(n) | n > 0 | IDLE | `t00a_init_positive_goesToIdle` |
+| 0b | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | `t00b_init_zero_goesToSoldOut` |
+| 1 | IDLE | insertCoin | — | READY | `t01_idle_insertCoin_goesToReady` |
+| 2 | IDLE | ejectCoin | — | IDLE (false) | `t02_idle_ejectCoin_ignored` |
+| 3 | IDLE | turnCrank | — | IDLE (false) | `t03_idle_turnCrank_ignored` |
+| 4 | IDLE | refill(n) | n > 0 | IDLE | `t04_idle_refill_staysIdle` |
+| 5 | READY | insertCoin | — | READY (false) | `t05_ready_insertCoin_ignored` |
+| 6 | READY | ejectCoin | — | IDLE | `t06_ready_ejectCoin_goesToIdle` |
+| 7 | READY | turnCrank | gumballs > 1 | IDLE | `t07_ready_turnCrank_manyLeft_goesToIdle` |
+| 8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `t08_ready_turnCrank_lastOne_goesToSoldOut` |
+| 9 | READY | refill(n) | n > 0 | READY | `t09_ready_refill_staysReady` |
+| 10 | SOLD_OUT | insertCoin | — | SOLD_OUT (false) | `t10_soldOut_insertCoin_returned` |
+| 11 | SOLD_OUT | ejectCoin | — | SOLD_OUT (false) | `t11_soldOut_ejectCoin_ignored` |
+| 12 | SOLD_OUT | turnCrank | — | SOLD_OUT (false) | `t12_soldOut_turnCrank_ignored` |
+| 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | `t13_soldOut_refill_goesToIdle` |
+| 14 | дурын | refill(n) | n ≤ 0 | өөрчлөлтгүй (false) | `t14_any_refillNonPositive_noChange` |
+
+Үр дүн (`results/mvn-test-B.txt`): **Tests run: 16, Failures: 0, Errors: 0** — бүгд ногоон.
+
+**Юу батлав, юу баталж чадахгүй вэ?** Тестүүд загварын шилжилт бүр (эхлэлийн 2 + 13 + refill(n ≤ 0)) дор хаяж нэг удаа
+ажиллаж, очих төлөв, буцаах утга, үлдэгдэл/dispensed спецификацитай таарч байгааг баталж байна. Гэвч тест бүр зөвхөн өөрийн
+assert хийсэн талбаруудыг шалгадаг: 8-р тест төлөв, үлдэгдлийг шалгасан боловч `hasCoin`-ийг шалгаагүй тул энэ шатанд алдаа
+«харагдсангүй». Мөн шилжилтийн хамралт нь шилжилтүүдийн ДАРААЛЛЫГ болон инвариантууд үргэлж үнэн эсэхийг баталж чадахгүй.
+
